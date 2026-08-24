@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { AppShell } from '../../components/AppShell'
 import { Modal } from '../../components/Modal'
+import { ProvenanceScore } from '../../components/ProvenanceScore'
 import { currentUser, products } from '../../data/mock'
 import planeTip from '../../assets/final/progress-plane.png'
 import cameraIcon from '../../assets/final/camera.svg'
@@ -221,7 +222,10 @@ export default function ResellCreatePage() {
             alias: item.nickname || summary.nickname || item.officialName || '이름 없는 제품',
             officialName: item.officialName || summary.officialName || '',
             journeyCount: summary.journeyCount ?? item.journeyCount ?? 0,
-            score: summary.provenanceScore ?? item.provenanceScore ?? 0,
+            score: summary.provenanceScore ?? item.provenanceScore ?? null,
+            provenanceStatus: summary.provenanceStatus
+              ?? item.provenanceStatus
+              ?? (summary.provenanceScore == null && item.provenanceScore == null ? 'insufficient' : 'calculated'),
             authenticity: (summary.isAuthenticated ?? item.isAuthenticated) === false
               ? '정품 인증 확인 중'
               : '정품 인증 완료',
@@ -691,7 +695,10 @@ export default function ResellCreatePage() {
                       height={168}
                     />
                   </span>
-                  <p className="resell-overview__score">{selectProductDetails.score}</p>
+                  <ProvenanceScore
+                    score={selectProductDetails.score}
+                    status={selectProductDetails.provenanceStatus}
+                  />
                 </div>
               </button>
             </div>
@@ -950,7 +957,11 @@ export default function ResellCreatePage() {
                 <span className="resell-defaults-summary__stamp-box" aria-hidden="true">
                   <img src={product.stamp} alt="" width={168} height={168} />
                 </span>
-                <p className="resell-defaults-summary__score">{selectProductDetails.score}</p>
+                <ProvenanceScore
+                  className="resell-defaults-summary__score"
+                  score={selectProductDetails.score}
+                  status={selectProductDetails.provenanceStatus}
+                />
               </div>
             </article>
 
@@ -1324,7 +1335,10 @@ export default function ResellCreatePage() {
                       height={168}
                     />
                   </span>
-                  <p className="resell-overview__score">{selectProductDetails.score}</p>
+                  <ProvenanceScore
+                    score={selectProductDetails.score}
+                    status={selectProductDetails.provenanceStatus}
+                  />
                 </div>
               </div>
 

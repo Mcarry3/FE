@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { AppShell } from '../../components/AppShell'
+import { ProvenanceScore } from '../../components/ProvenanceScore'
 import { uploadFile } from '../../api/files'
 import {
   getResellDetail,
@@ -271,7 +272,10 @@ export default function ResellEditPage() {
                 <span>{detail.summary?.isAuthenticated ? '정품 인증 완료' : '인증 정보 없음'}</span>
                 <span>{detail.summary?.journeyCount ?? 0}개의 여정 기록</span>
               </div>
-              <p className="resell-overview__score">{detail.summary?.provenanceScore ?? 0}</p>
+              <ProvenanceScore
+                score={detail.summary?.provenanceScore}
+                status={detail.summary?.provenanceStatus}
+              />
             </div>
           </div>
 

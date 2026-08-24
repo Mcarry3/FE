@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { AppShell } from '../../components/AppShell'
 import { Modal } from '../../components/Modal'
+import { ProvenanceScore } from '../../components/ProvenanceScore'
 import { deleteResell } from '../../api/resells'
 import { useProfile } from '../../context/ProfileContext'
 import { useResellList } from '../../hooks/useResellList'
@@ -135,7 +136,7 @@ export default function ResellListPage() {
                     <span>{managePost.postStatus}</span>
                     <span>상태 {managePost.conditionGrade}</span>
                   </div>
-                  <p className="resell-overview__score">{managePost.provenanceScore}</p>
+                  <ProvenanceScore score={managePost.provenanceScore} />
                 </div>
               </button>
 

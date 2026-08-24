@@ -4694,6 +4694,17 @@ a.ai-repair-cta {
   z-index: 2;
 }
 
+.resell-overview__score.is-insufficient,
+.resell-defaults-summary__score.is-insufficient {
+  max-width: 135px;
+  font-family: var(--mc-serif-light);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 19px;
+  text-align: right;
+  text-shadow: none;
+}
+
 .resell-inherit {
   width: 100%;
   display: flex;

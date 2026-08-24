@@ -6,7 +6,7 @@ export interface ResellSummary {
   nickname: string
   price: number
   postStatus: string
-  provenanceScore: number
+  provenanceScore: number | null
   conditionGrade: string
 }
 
@@ -55,6 +55,7 @@ export interface ResellDetailSummary {
   isAuthenticated: boolean
   productAgeYears: number
   provenanceScore: number | null
+  provenanceStatus?: 'insufficient' | 'calculated'
   verifyRatio: number
 }
 

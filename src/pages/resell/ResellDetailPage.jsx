@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { AppShell } from '../../components/AppShell'
+import { ProvenanceScore } from '../../components/ProvenanceScore'
 import { Modal } from '../../components/Modal'
 import {
   deleteResell,
@@ -289,7 +290,10 @@ export default function ResellDetailPage() {
                 </span>
                 <span>{detail.summary?.journeyCount ?? 0}개의 여정 기록</span>
               </div>
-              <p className="resell-overview__score">{detail.summary?.provenanceScore ?? 0}</p>
+              <ProvenanceScore
+                score={detail.summary?.provenanceScore}
+                status={detail.summary?.provenanceStatus}
+              />
             </div>
           </div>
 
