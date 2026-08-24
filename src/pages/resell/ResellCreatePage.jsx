@@ -58,9 +58,6 @@ const CONDITIONS = [
   { id: 'B', label: 'B급 (사용감 있음)' },
 ]
 
-const AI_LETTER =
-  '안녕하세요. 이 가방과 함께한 시간들이 따뜻했습니다. 다음 주인님께도 좋은 여정이 이어지길 바랍니다.'
-
 const SHARE_TAG_LABELS = {
   situation: '상황',
   activity: '활동',
@@ -126,6 +123,8 @@ export default function ResellCreatePage() {
   const [includeLetter, setIncludeLetter] = useState(location.state?.resellLetterShared ?? true)
   const [includeCare, setIncludeCare] = useState(location.state?.resellCaretipShared ?? false)
   const [aiPromptOpen, setAiPromptOpen] = useState(false)
+  const [aiDraftLoading, setAiDraftLoading] = useState(false)
+  const [aiDraftError, setAiDraftError] = useState('')
   const [careTipSubmitting, setCareTipSubmitting] = useState(false)
   const [careTipError, setCareTipError] = useState('')
   const [shareSelections, setShareSelections] = useState(
@@ -533,26 +532,29 @@ export default function ResellCreatePage() {
       setIsSubmitting(false)
     }
   }
-  const generateAiLetter = () => {
-    const transferId = location.state?.transferId
+  const generateAiLetter = async () => {
+    if (aiDraftLoading) return
+
+    const transferId = location.state?.transferId ?? searchParams.get('transferId')
     if (!transferId) {
-      setLetter(AI_LETTER.slice(0, 200))
-      setAiPromptOpen(false)
+      setAiDraftError('계승 정보를 찾을 수 없어 초안을 만들 수 없습니다.')
       return
     }
 
-    createLetterDraft(transferId, { authorId: sellerId, userId: sellerId })
-      .then((response) => {
-        const draft = response?.draftText ?? response?.content ?? response?.text
-        setLetter(String(draft || AI_LETTER).slice(0, 200))
-        setAiPromptOpen(false)
-      })
-      .catch(() => {
-        // 리셀 생성 단계에는 전송 ID가 없거나 초안 API가 준비되지 않은 경우가 있어
-        // 사용자가 바로 수정할 수 있는 기본 초안을 제공합니다.
-        setLetter(AI_LETTER.slice(0, 200))
-        setAiPromptOpen(false)
-      })
+    setAiDraftLoading(true)
+    setAiDraftError('')
+    try {
+      const response = await createLetterDraft(transferId, { authorId: sellerId })
+      if (!response?.draftContent) {
+        throw new Error('생성된 편지 초안이 없습니다.')
+      }
+      setLetter(String(response.draftContent).slice(0, 200))
+      setAiPromptOpen(false)
+    } catch (error) {
+      setAiDraftError(error?.message || '초안 생성 중 오류가 발생했습니다.')
+    } finally {
+      setAiDraftLoading(false)
+    }
   }
   const nextFromLetter = () => {
     try {
@@ -901,11 +903,18 @@ export default function ResellCreatePage() {
                 <input
                   value={price}
                   onChange={(e) => {
-                    setPrice(e.target.value.replace(/[^0-9,]/g, ''))
+                    setPrice(e.target.value)
                     setInfoError('')
+                  }}
+                  onBlur={() => {
+                    const digits = price
+                      .replace(/[０-９]/g, (digit) => String(digit.charCodeAt(0) - 0xfee0))
+                      .replace(/\D/g, '')
+                    setPrice(digits ? Number(digits).toLocaleString('ko-KR') : '')
                   }}
                   placeholder="가격을 입력해주세요"
                   inputMode="numeric"
+                  autoComplete="off"
                 />
                 <span>원</span>
               </div>
@@ -931,7 +940,6 @@ export default function ResellCreatePage() {
                 <div className="resell-defaults-summary__facts">
                   {[
                     'MCM 정품 인증 완료',
-                    '3명의 주인',
                   ].map((fact) => (
                     <p key={fact}>
                       <img src={checkCircleIcon} alt="" width={14} height={14} />
@@ -1226,21 +1234,26 @@ export default function ResellCreatePage() {
                   type="button"
                   className="resell-compose__ai"
                   onClick={generateAiLetter}
+                  disabled={aiDraftLoading}
                 >
-                  AI로 초안 만들기
+                  {aiDraftLoading ? '초안 생성 중...' : 'AI로 초안 만들기'}
                 </button>
               ) : null}
               <button
                 type="button"
                 className="resell-message-helper"
-                onClick={() => setAiPromptOpen((open) => !open)}
-                aria-label="AI 초안 메뉴"
-                aria-expanded={aiPromptOpen}
+                onClick={generateAiLetter}
+                aria-label="AI로 편지 초안 만들기"
+                aria-busy={aiDraftLoading}
+                disabled={aiDraftLoading}
               >
                 <img className="resell-message-helper__ring" src={messageHelperRing} alt="" />
                 <img className="resell-message-helper__mark" src={messageHelperMark} alt="" />
               </button>
             </div>
+            {aiDraftError ? (
+              <p className="form-error resell-ai-draft-error" role="alert">{aiDraftError}</p>
+            ) : null}
 
             <button type="button" className="resell-next" onClick={nextFromLetter}>
               {isContentEdit ? '수정하기' : '다음'}

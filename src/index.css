@@ -6675,6 +6675,22 @@ a.ai-repair-cta {
   height: 29px;
 }
 
+.page--resell-create-letter .resell-ai-draft-error {
+  position: absolute;
+  left: 25px;
+  top: 596px;
+  width: 335px;
+  margin: 0;
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.resell-compose__ai:disabled,
+.resell-message-helper:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
 .page--resell-create-letter .resell-next {
   position: absolute;
   left: 50%;
